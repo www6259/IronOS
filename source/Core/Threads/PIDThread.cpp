@@ -82,6 +82,11 @@ void startPIDTask(void const *argument __unused) {
       TemperatureType_t currentTipTempInC = TipThermoModel::getTipInC(true);
 
       PIDTempTarget = currentTempTargetDegC;
+      // Heater master switch: force the PID target to zero in every mode
+      // (soldering / sleep / boost / home) so the loop never winds up.
+      if (!getSettingValue(SettingsOptions::HeaterEnable)) {
+        PIDTempTarget = 0;
+      }
       if (PIDTempTarget > 0) {
         // Cap the max set point to 450C
         if (PIDTempTarget > 450) {
@@ -341,6 +346,11 @@ void setOutputx10WattsViaFilters(int32_t x10WattsOut) {
   }
   x10WattsOutLast = x10WattsOut;
 #endif
+  // Heater master switch: final hard gate. Also suppresses KeepAwakePulse
+  // and any other path that could bypass the PID target.
+  if (!getSettingValue(SettingsOptions::HeaterEnable)) {
+    x10WattsOut = 0;
+  }
   setTipX10Watts(x10WattsOut);
   resetWatchdog();
 }

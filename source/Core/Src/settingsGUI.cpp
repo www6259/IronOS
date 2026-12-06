@@ -93,6 +93,7 @@ static bool showProfilePhase5Options(void);
 static void displayAutomaticStartMode(void);
 static void displayLockingMode(void);
 static void displayCoolingBlinkEnabled(void);
+static void displayHeaterEnable(void);
 static void setResetSettings(void);
 static void setCalibrate(void);
 static void displayCalibrate(void);
@@ -295,6 +296,8 @@ const menuitem solderingMenu[] = {
   {SETTINGS_DESC(SettingsItemIndex::BoostTemperature), setBoostTemp, displayBoostTemp, nullptr, SettingsOptions::BoostTemp, SettingsItemIndex::BoostTemperature, 5},
   /* Auto start */
   {SETTINGS_DESC(SettingsItemIndex::AutoStart), nullptr, displayAutomaticStartMode, nullptr, SettingsOptions::AutoStartMode, SettingsItemIndex::AutoStart, 7},
+  /* Heater master switch (self-drawn: no translation table entries needed) */
+  {0, nullptr, displayHeaterEnable, nullptr, SettingsOptions::HeaterEnable, SettingsItemIndex::NUM_ITEMS, 0},
   /* Temp change short step */
   {SETTINGS_DESC(SettingsItemIndex::TempChangeShortStep), nullptr, displayTempChangeShortStep, nullptr, SettingsOptions::TempChangeShortStep, SettingsItemIndex::TempChangeShortStep, 6},
   /* Temp change long step */
@@ -851,6 +854,14 @@ static void displayDisplayRotation(void) {
 #endif /* NO_DISPLAY_ROTATE */
 
 static void displayCoolingBlinkEnabled(void) { OLED::drawCheckbox(getSettingValue(SettingsOptions::CoolingTempBlink)); }
+
+static void displayHeaterEnable(void) {
+  // description=0 and shortDescriptionSize=0 skip the translated short-name
+  // path, so no TranslationIndexTable / language files are touched.
+  OLED::setCursor(0, 0);
+  OLED::print("HEATER", FontStyle::SMALL);
+  OLED::drawCheckbox(getSettingValue(SettingsOptions::HeaterEnable));
+}
 
 static void displayScrollSpeed(void) { OLED::print(translatedString((getSettingValue(SettingsOptions::DescriptionScrollSpeed)) ? Tr->SettingFastChar : Tr->SettingSlowChar), FontStyle::LARGE); }
 
