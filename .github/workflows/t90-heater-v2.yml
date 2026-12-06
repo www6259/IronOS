@@ -1,0 +1,36 @@
+name: Build T90 (EN, heater switch)
+
+on: [push, workflow_dispatch]
+
+jobs:
+  build:
+    runs-on: ubuntu-24.04
+    container:
+      image: alpine:3.21
+    steps:
+      # 官方 CI 的顺序：Alpine 基础镜像没有 git，必须先装再 checkout
+      - name: Install system dependencies
+        run: apk add --no-cache gcc-arm-none-eabi g++-arm-none-eabi newlib-arm-none-eabi findutils python3 py3-pip make git bash
+
+      - name: Install python dependencies
+        run: python3 -m pip install --break-system-packages bdflib pyyaml
+
+      - uses: actions/checkout@v4
+        with:
+          submodules: true
+
+      - name: Allow git ownership in container
+        run: git config --global --add safe.directory "$GITHUB_WORKSPACE"
+
+      - name: Build T90 EN firmware
+        run: make -C source model=T90 firmware-EN ATK_DATE=$(date +%F)
+
+      - name: Upload .atk artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: T90_EN_heater
+          path: |
+            source/Hexfile/T90_EN.atk
+            source/Hexfile/T90_EN.bin
+            source/Hexfile/T90_EN.hex
+          if-no-files-found: error
